@@ -237,3 +237,18 @@ a { color: inherit; }
   box-shadow: 4px 4px 0 rgba(20, 33, 61, .45); z-index: 3;
 }
 @media (max-width: 575.98px) { .pol-note { right: 0; width: 150px; font-size: 1.25rem; } }
+
+/* EDUCATION BADGES */
+.edu-title { display: flex; align-items: center; gap: .6rem; font-size: 1.35rem; font-weight: 800; margin: 0; }
+.edu-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--sun); border: 2px solid var(--line); }
+.edu-years { font-family: var(--hand); font-weight: 700; font-size: 1.7rem; line-height: 1; }
+.edu-text { color: var(--muted); margin-bottom: 1rem; }
+@media (min-width: 768px) { .edu-text { text-align: justify; } }
+.honor-badge {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .25rem .85rem;
+  border: 2px solid var(--line); border-radius: 12px; color: #14213D;
+  font-weight: 800; font-size: .85rem; letter-spacing: .05em; text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--line);
+}
+.honor-silver { background: linear-gradient(135deg, #F4F6F9 0%, #B9C0CB 52%, #E3E7ED 100%); }
+.honor-bronze { background: linear-gradient(135deg, #F0BE8A 0%, #CD7F32 52%, #E8B27A 100%); }
