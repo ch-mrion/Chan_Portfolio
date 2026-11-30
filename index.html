@@ -135,11 +135,10 @@
       <article class="card scrap-card edu-card">
         <div class="card-body p-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <h3 class="edu-title"><span class="edu-dot"></span>Senior High School</h3>
             <span class="edu-years">2023 - 2025</span>
           </div>
-          <p class="edu-text">I studied at Philippine Christian University - Dasmariñas Campus under the Information and Communications Technology - Computer Programming strand. It was my starting point in coding (though my past laziness is the reason I'm still a beginner today). This was also where I first experienced working in a corporate environment during our work immersion.</p>
-          <span class="honor-badge honor-silver"><svg class="honor-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>With High Honor</span>
+            <p class="edu-text">I studied at Philippine Christian University - Dasmariñas Campus under the Information and Communications Technology - Computer Programming strand. It was my starting point in coding (though my past laziness is the reason I'm still a beginner today). This was also where I first experienced working in a corporate environment during our work immersion.</p>
+            <h3 class="edu-title"><button type="button" class="honor-badge honor-silver" data-bs-toggle="modal" data-bs-target="#honorModal" data-title="Senior High School: With High Honor" data-img="shs.jpeg" data-alt="My With High Honor award from Senior High School" title="Click to view my award"><svg class="honor-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>With High Honor</button>
         </div>
       </article>
 
@@ -147,11 +146,10 @@
       <article class="card scrap-card edu-card">
         <div class="card-body p-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <h3 class="edu-title"><span class="edu-dot"></span>Junior High School</h3>
             <span class="edu-years">2019 - 2023</span>
           </div>
-          <p class="edu-text">I studied at Paliparan III National High School in our barangay. Sparked my interest in tech through lessons on computer hardware, networking, and troubleshooting.</p>
-          <span class="honor-badge honor-bronze"><svg class="honor-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>With Honor</span>
+            <p class="edu-text">I studied at Paliparan III National High School in our barangay. Sparked my interest in tech through lessons on computer hardware, networking, and troubleshooting.</p>
+            <h3 class="edu-title"><button type="button" class="honor-badge honor-bronze" data-bs-toggle="modal" data-bs-target="#honorModal" data-title="Junior High School: With Honor" data-img="jhs.jpeg" data-alt="My With Honor award from Junior High School" title="Click to view my award"><svg class="honor-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>With Honor</button>
         </div>
       </article>
 
@@ -242,6 +240,7 @@
   </div>
 </footer>
 
+ <!-- PROJECT MODAL -->
 <div class="modal fade" id="projectModal" tabindex="-1" aria-labelledby="projectModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -261,6 +260,22 @@
   </div>
 </div>
 
+  <!-- HONOR MODAL -->
+<div class="modal fade" id="honorModal" tabindex="-1" aria-labelledby="honorModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title project-title" id="honorModalLabel">My award</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="honorImg" class="honor-img" src="" alt="">
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- TOAST -->
 <div class="toast-container position-fixed bottom-0 start-0 p-3">
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">
     <div class="toast-body">Opening your email app…</div>

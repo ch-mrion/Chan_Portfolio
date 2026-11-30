@@ -118,4 +118,14 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
 
-document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("year").textContent = new Date().getFullYear()
+
+// HONOR MODAL BADGES //
+const honorModal = document.getElementById("honorModal");
+honorModal.addEventListener("show.bs.modal", e => {
+  const btn = e.relatedTarget;
+  document.getElementById("honorModalLabel").textContent = btn.dataset.title;
+  const img = document.getElementById("honorImg");
+  img.src = btn.dataset.img;
+  img.alt = btn.dataset.alt || btn.dataset.title;
+});
