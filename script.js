@@ -20,9 +20,10 @@ themeBtn.addEventListener("click", () => {
  // Sticky note //
 const notes = [
   "Currently learning: CSS, Bootstrap & JavaScript 💡",
-  "Fueled by: coffee & curiosity ☕",
-  "Next goal: build a real app 🚀",
-  "Bug count today: ask me later 🐛"
+  "Fueled by: sheer panic & approaching deadlines ⏳",
+  "Next goal: build a missile 🚀💥",
+  "Bug count today: 404 cannot find 🐛",
+  "Secret weapon: Ctrl+C and Ctrl+V skills 📋"
 ];
 const sticky = document.getElementById("sticky");
 let noteIndex = 0;
