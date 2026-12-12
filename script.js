@@ -176,7 +176,7 @@ function count(el) {
     if (p < 1) requestAnimationFrame(step);
   })(t0);
 }
-const revealEls = document.querySelectorAll(".sec-title,.sub,.fact,.stat,#skills .mb-4,#skills .mb-2,.edu-card,.project-card,.next,#form,#contact .d-grid");
+const revealEls = document.querySelectorAll(".sec-title,.sub,.fact,#skills .mb-4,#skills .mb-2,.edu-card,.project-card,.next,#form,#contact .d-grid");
 revealEls.forEach((el, i) => { el.classList.add("reveal"); el.style.transitionDelay = (i % 4) * 90 + "ms"; });
 function startReveal() {
   const io = new IntersectionObserver((es, o) => es.forEach(en => {
