@@ -15,68 +15,115 @@ try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
 setTheme(savedTheme || "dark");
 themeBtn.addEventListener("click", () => setTheme(root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark"));
 
-// Starfield + shooting stars //
-const sc = document.getElementById("stars"), sx = sc.getContext("2d");
-let stars = [], shoot = null, W, H;
-function sizeStars() {
-  W = sc.width = innerWidth; H = sc.height = innerHeight;
-  stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .2, p: Math.random() * 6.28, s: Math.random() * .02 + .005 }));
-}
-function drawStars() {
-  sx.clearRect(0, 0, W, H);
-  const c = getComputedStyle(root).getPropertyValue("--star").trim() || "255,255,255";
-  stars.forEach(s => {
-    s.p += s.s;
-    sx.fillStyle = `rgba(${c},${.35 + .65 * Math.abs(Math.sin(s.p))})`;
-    sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 6.28); sx.fill();
-  });
-  if (!shoot && Math.random() < .004) shoot = { x: Math.random() * W, y: Math.random() * H * .5, l: 0 };
-  if (shoot) {
-    shoot.x += 9; shoot.y += 6; shoot.l++;
-    const g = sx.createLinearGradient(shoot.x, shoot.y, shoot.x - 90, shoot.y - 60);
-    g.addColorStop(0, `rgba(${c},1)`); g.addColorStop(1, `rgba(${c},0)`);
-    sx.strokeStyle = g; sx.lineWidth = 1.6; sx.beginPath();
-    sx.moveTo(shoot.x, shoot.y); sx.lineTo(shoot.x - 90, shoot.y - 60); sx.stroke();
-    if (shoot.l > 70) shoot = null;
+// Sky: twinkling stars + meteor shower //
+function Sky(cv, col, density) {
+  const cx = cv.getContext("2d"); let W, H, stars = [], ms = [], f = 0, shower = 0;
+  function size() {
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    stars = Array.from({ length: Math.round(W * H / density) }, () => {
+      const big = Math.random() < .05;
+      return { x: Math.random() * W, y: Math.random() * H, r: big ? Math.random() + 1.5 : Math.random() * 1.2 + .2, p: Math.random() * 6.28, s: Math.random() * .02 + .005, big };
+    });
   }
-  if (!reduceMotion) requestAnimationFrame(drawStars);
+  function meteor() {
+    const a = .55 + Math.random() * .35, v = 8 + Math.random() * 8;
+    ms.push({ x: Math.random() * W * 1.1 - W * .1, y: -60, vx: Math.cos(a) * v, vy: Math.sin(a) * v, len: 100 + Math.random() * 140, w: .8 + Math.random() * 1.8 });
+  }
+  function draw(over) {
+    const c = col();
+    cx.clearRect(0, 0, W, H); cx.shadowBlur = 0;
+    stars.forEach(s => {
+      s.p += s.s;
+      cx.fillStyle = `rgba(${c},${.3 + .7 * Math.abs(Math.sin(s.p))})`;
+      if (s.big) { cx.shadowColor = "rgba(90,150,255,.95)"; cx.shadowBlur = 10; }
+      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fill();
+      if (s.big) cx.shadowBlur = 0;
+    });
+    f++;
+    if (f === 90 || f % 840 === 0) shower = 160;
+    if (shower > 0) { shower--; if (Math.random() < .14) meteor(); }
+    if (Math.random() < .012) meteor();
+    cx.lineCap = "round";
+    ms = ms.filter(m => m.x < W + 250 && m.y < H + 250);
+    ms.forEach(m => {
+      m.x += m.vx; m.y += m.vy;
+      const k = m.len / Math.hypot(m.vx, m.vy), tx = m.x - m.vx * k, ty = m.y - m.vy * k;
+      const g = cx.createLinearGradient(m.x, m.y, tx, ty);
+      g.addColorStop(0, `rgba(${c},1)`); g.addColorStop(.3, "rgba(90,150,255,.55)"); g.addColorStop(1, "rgba(90,150,255,0)");
+      cx.strokeStyle = g; cx.lineWidth = m.w; cx.shadowColor = "rgba(90,150,255,.9)"; cx.shadowBlur = 12;
+      cx.beginPath(); cx.moveTo(m.x, m.y); cx.lineTo(tx, ty); cx.stroke();
+    });
+    cx.shadowBlur = 0;
+    if (over) over(cx, W, H);
+  }
+  size();
+  return { size, draw };
 }
-sizeStars(); drawStars();
-addEventListener("resize", () => { sizeStars(); if (reduceMotion) drawStars(); });
+const sky = Sky(document.getElementById("stars"), () => getComputedStyle(root).getPropertyValue("--star").trim() || "255,255,255", 6500);
+function skyLoop() { sky.draw(); if (!reduceMotion) requestAnimationFrame(skyLoop); }
+skyLoop();
+addEventListener("resize", () => { sky.size(); if (reduceMotion) sky.draw(); });
 
-// Loader with lightning //
+// Loader: big animated title, lightning, flash, stars + meteors //
 const loader = document.getElementById("loader");
-const bc = document.getElementById("bolt"), bx = bc.getContext("2d");
-function bolt(x1, y1, x2, y2, d) {
-  if (d < 4) { bx.lineTo(x2, y2); return; }
+const lsky = Sky(document.getElementById("bolt"), () => "255,255,255", 6000);
+let bolts = [], flash = 0, boltTimer, lraf;
+function path(x1, y1, x2, y2, d, a) {
+  if (d < 4) { a.push([x2, y2]); return; }
   const mx = (x1 + x2) / 2 + (Math.random() - .5) * d, my = (y1 + y2) / 2 + (Math.random() - .5) * d * .3;
-  bolt(x1, y1, mx, my, d / 2); bolt(mx, my, x2, y2, d / 2);
+  path(x1, y1, mx, my, d / 2, a); path(mx, my, x2, y2, d / 2, a);
 }
-let boltTimer;
 function strike() {
-  bc.width = innerWidth; bc.height = innerHeight;
-  bx.clearRect(0, 0, bc.width, bc.height);
-  const x = bc.width * (.35 + Math.random() * .3);
-  [[10, "rgba(47,107,255,.5)"], [3, "#cfe3ff"]].forEach(([w, col]) => {
-    bx.strokeStyle = col; bx.lineWidth = w; bx.shadowColor = "#2f6bff"; bx.shadowBlur = 30;
-    bx.beginPath(); bx.moveTo(x, 0); bolt(x, 0, x + (Math.random() - .5) * 160, bc.height, 220); bx.stroke();
+  const x = innerWidth * (.3 + Math.random() * .4), main = [[x, 0]];
+  path(x, 0, x + (Math.random() - .5) * 200, innerHeight, 260, main);
+  bolts.push({ p: main, a: 1, w: 1 });
+  for (let i = 0; i < 2; i++) {
+    const s = main[Math.floor(main.length * (.2 + Math.random() * .5))], br = [s];
+    path(s[0], s[1], s[0] + (Math.random() - .5) * 420, s[1] + innerHeight * .45, 120, br);
+    bolts.push({ p: br, a: 1, w: .5 });
+  }
+  flash = .28;
+}
+function drawBolts(cx, W, H) {
+  if (flash > .01) { cx.fillStyle = `rgba(90,140,255,${flash})`; cx.fillRect(0, 0, W, H); flash *= .88; }
+  bolts = bolts.filter(b => b.a > .03);
+  bolts.forEach(b => {
+    [[12, `rgba(47,107,255,${b.a * .55})`], [3.5, `rgba(220,235,255,${b.a})`]].forEach(([w, col]) => {
+      cx.strokeStyle = col; cx.lineWidth = w * b.w; cx.shadowColor = "#2f6bff"; cx.shadowBlur = 35;
+      cx.beginPath(); b.p.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke();
+    });
+    b.a *= .93;
+  });
+  cx.shadowBlur = 0;
+}
+function lloop() { lsky.draw(drawBolts); lraf = requestAnimationFrame(lloop); }
+addEventListener("resize", () => lsky.size());
+let li = 0;
+function split(el) {
+  [...el.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const fr = document.createDocumentFragment();
+      [...n.textContent].forEach(ch => { const s = document.createElement("i"); s.textContent = ch === " " ? "\u00a0" : ch; s.style.animationDelay = (li++ * 50) + "ms"; fr.appendChild(s); });
+      n.replaceWith(fr);
+    } else split(n);
   });
 }
+split(document.querySelector(".ld-box h2"));
 const pct = document.getElementById("ldPct"), bar = document.getElementById("ldBar");
 let n = 0;
-function hideLoader() { clearInterval(boltTimer); loader.classList.add("done"); startReveal(); setTimeout(() => loader.remove(), 900); }
+function hideLoader() { clearInterval(boltTimer); cancelAnimationFrame(lraf); loader.classList.add("done"); startReveal(); setTimeout(() => loader.remove(), 900); }
 if (reduceMotion) hideLoader();
 else {
-  strike(); boltTimer = setInterval(strike, 450);
+  lloop(); strike(); boltTimer = setInterval(strike, 650);
   const t = setInterval(() => {
     n = Math.min(100, n + Math.ceil(Math.random() * 4));
     pct.textContent = n + "%"; bar.style.width = n + "%";
-    if (n >= 100) { clearInterval(t); setTimeout(hideLoader, 350); }
-  }, 60);
+    if (n >= 100) { clearInterval(t); setTimeout(hideLoader, 450); }
+  }, 80);
 }
 
 // Typing effect //
-const words = ["future developer", "BSIT student", "web/game dev in progress"];
+const words = ["future developer", "BSIT Student", "web/game dev in progress"];
 const typed = document.getElementById("typed");
 let wi = 0, ci = 0, del = false;
 function type() {
