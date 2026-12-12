@@ -278,5 +278,13 @@ document.getElementById("honorModal").addEventListener("show.bs.modal", e => {
   img.alt = btn.dataset.alt || btn.dataset.title;
 });
 
+// Game demo video + screenshot gallery //
+const demoVideo = document.getElementById("demoVideo");
+document.getElementById("demoModal").addEventListener("hidden.bs.modal", () => demoVideo.pause());
+document.getElementById("galleryModal").addEventListener("show.bs.modal", e => {
+  const i = e.relatedTarget && e.relatedTarget.dataset.idx ? +e.relatedTarget.dataset.idx : 0;
+  bootstrap.Carousel.getOrCreateInstance("#shots", { ride: false }).to(i);
+});
+
 // Safety: never leave the loader stuck //
 setTimeout(() => { if (document.getElementById("loader")) hideLoader(); }, 6000);

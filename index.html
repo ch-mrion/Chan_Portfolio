@@ -54,7 +54,7 @@
         <p class="typed"><span id="typed"></span><b class="caret"></b></p>
         <p class="intro">I am a 2nd-year student currently pursuing a Bachelor of Science in Information Technology at Cavite State University. I'm also the one behind this website (with the help from my AI co-pilot 😁). I'm still a beginner, but every project pushes me past my comfort zone.</p>
         <div class="d-flex flex-wrap gap-3 mt-4">
-          <a href="CHAN_CV.pdf" download="Chan_CV.pdf" class="btn btn-scrap btn-scrap-primary btn-lg">Download CV</a>
+          <a href="CHAN_CV.pdf" target="_blank" rel="noopener" class="btn btn-scrap btn-scrap-primary btn-lg">Download CV</a>
           <a href="#contact" class="btn btn-scrap btn-lg">Hire me</a>
         </div>
       </div>
@@ -165,7 +165,7 @@
   <section id="project" class="sec">
     <div class="container">
       <h2 class="sec-title">My Project</h2>
-      <p class="sub">Project #1: This exact website.</p>
+      <p class="sub">These are the projects I've worked on so far.</p>
       <article class="card scrap-card project-card overflow-hidden">
         <div class="row g-0">
           <div class="col-md-6 shot" aria-hidden="true">
@@ -177,6 +177,7 @@
 
           <div class="col-md-6">
             <div class="card-body p-4 d-flex flex-column gap-3 h-100">
+              <p class="hand next-title mb-0">Project #1: This exact website.</p>
               <h3 class="project-title">This Portfolio Website</h3>
               <p class="mb-0">A personal site showcasing who I am, what I'm learning, and my future goals. It survives phones, tablets, and laptops without breaking, features a dark mode for late-night browsing, and even has a working contact form.</p>
               <ul class="chips"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Bootstrap</li></ul>
@@ -186,6 +187,30 @@
             </div>
           </div>
         </div>
+
+              <article class="card scrap-card project-card overflow-hidden mt-4" id="game">
+        <div class="row g-0">
+          <div class="col-md-6 shot game-shot">
+            <button type="button" class="shot-btn" data-bs-toggle="modal" data-bs-target="#galleryModal" data-idx="0" aria-label="View screenshots of Estudyante Ka Ba?">
+              <img src="title.png" alt="Title screen of Estudyante Ka Ba?, a pixel-art school building under a stormy sky" loading="lazy">
+              <span class="shot-tag">View screenshots</span>
+            </button>
+          </div>
+          <div class="col-md-6">
+            <div class="card-body p-4 d-flex flex-column gap-3 h-100">
+              <p class="hand next-title mb-0">Project #2 · Group project</p>
+              <h3 class="project-title">Estudyante Ka Ba?</h3>
+              <p class="mb-0">An anomaly-spotting horror game with pixel-art visuals, made for our GUI class. You play a school guard at a checkpoint: check each student's face, system record, and ID, spot the anomalies (like an age mismatch or an invalid ID format), then approve or reject. A wrong call raises a security breach, and the run can end in a game over.</p>
+              <ul class="chips"><li>C#</li><li>GUI</li><li>Visual Studio 2022</li><li>Anomaly Game</li></ul>
+              <div class="mt-auto d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-scrap btn-scrap-primary" data-bs-toggle="modal" data-bs-target="#demoModal">▶ Watch demo</button>
+                <button type="button" class="btn btn-scrap" data-bs-toggle="modal" data-bs-target="#galleryModal" data-idx="0">Screenshots</button>
+                <a class="btn btn-scrap" href="https://github.com/duckstacks06/Project.Group.EstudyanteKaBa" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
       </article>
       <div class="card scrap-card next mt-4">
         <div class="card-body text-center">
@@ -274,6 +299,46 @@
       </div>
       <div class="modal-body text-center">
         <img id="honorImg" class="honor-img" src="" alt="">
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- GAME DEMO MODAL -->
+<div class="modal fade" id="demoModal" tabindex="-1" aria-labelledby="demoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title project-title" id="demoModalLabel">Estudyante Ka Ba? - Demo</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0">
+        <video id="demoVideo" class="demo-video" controls playsinline preload="none" poster="title.png"><source src="videodemo.mp4" type="video/mp4">Your browser does not support the video tag.</video>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- GAME GALLERY MODAL -->
+<div class="modal fade" id="galleryModal" tabindex="-1" aria-labelledby="galleryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title project-title" id="galleryModalLabel">Estudyante Ka Ba? - Screenshots</h3>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div id="shots" class="carousel slide" data-bs-ride="false">
+          <div class="carousel-indicators"><button type="button" data-bs-target="#shots" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button><button type="button" data-bs-target="#shots" data-bs-slide-to="1" aria-label="Slide 2"></button><button type="button" data-bs-target="#shots" data-bs-slide-to="2" aria-label="Slide 3"></button><button type="button" data-bs-target="#shots" data-bs-slide-to="3" aria-label="Slide 4"></button></div>
+          <div class="carousel-inner">
+            <div class="carousel-item active"><img class="d-block w-100" src="title.png" alt="Title screen of Estudyante Ka Ba?"><div class="carousel-caption"><p class="mb-0">Title screen</p></div></div>
+            <div class="carousel-item"><img class="d-block w-100" src="desk.png" alt="The guard's desk with a student at the window, score and mistakes tracker, and buttons to approve or reject"><div class="carousel-caption"><p class="mb-0">Check the face, system record, and ID, then approve or reject</p></div></div>
+            <div class="carousel-item"><img class="d-block w-100" src="warning.png" alt="Warning dialog saying wrong choice, security breach detected"><div class="carousel-caption"><p class="mb-0">A wrong call triggers a security breach alert</p></div></div>
+            <div class="carousel-item"><img class="d-block w-100" src="gameover.png" alt="Game over screen"><div class="carousel-caption"><p class="mb-0">Game over</p></div></div>
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#shots" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+          <button class="carousel-control-next" type="button" data-bs-target="#shots" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
+        </div>
       </div>
     </div>
   </div>
