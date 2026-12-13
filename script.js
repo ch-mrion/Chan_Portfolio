@@ -112,7 +112,7 @@ split(document.querySelector(".ld-box h2"));
 const pct = document.getElementById("ldPct"), bar = document.getElementById("ldBar");
 let n = 0;
 function hideLoader() { clearInterval(boltTimer); cancelAnimationFrame(lraf); loader.classList.add("done"); startReveal(); setTimeout(() => loader.remove(), 900); }
-if (reduceMotion) hideLoader();
+if (reduceMotion) setTimeout(hideLoader, 0);
 else {
   lloop(); strike(); boltTimer = setInterval(strike, 650);
   const t = setInterval(() => {
@@ -288,3 +288,4 @@ document.getElementById("galleryModal").addEventListener("show.bs.modal", e => {
 
 // Safety: never leave the loader stuck //
 setTimeout(() => { if (document.getElementById("loader")) hideLoader(); }, 6000);
+

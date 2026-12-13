@@ -1,6 +1,6 @@
 
 html[data-bs-theme="dark"]{--bg:#02040d;--ink:#f1f5ff;--muted:#a3b2d8;--glass:rgba(16,28,66,.45);--edge:rgba(120,160,255,.22);--blue:#2f6bff;--blue2:#6aa8ff;--glow:rgba(47,107,255,.5);--star:255,255,255;--card:#0c1530;--hi:rgba(90,140,255,.18)}
-html[data-bs-theme="light"]{--bg:#e9f0ff;--ink:#0b1533;--muted:#4a5a84;--glass:rgba(255,255,255,.62);--edge:rgba(40,80,200,.22);--blue:#1f55e8;--blue2:#2f6bff;--glow:rgba(47,107,255,.3);--star:40,70,170;--card:#fff;--hi:rgba(47,107,255,.12)}
+html[data-bs-theme="light"]{--bg:#e9f0ff;--ink:#0b1533;--muted:#4a5a84;--glass:rgba(255,255,255,.62);--edge:rgba(40,80,200,.22);--blue:#1f55e8;--blue2:#1f55e8;--glow:rgba(47,107,255,.3);--star:40,70,170;--card:#fff;--hi:rgba(47,107,255,.12)}
 html[data-bs-theme]{--head:"Sora",system-ui,sans-serif;--hand:"Caveat",cursive;--ui:"Space Grotesk",system-ui,sans-serif;--mono:"Space Mono",ui-monospace,monospace;--bs-body-bg:var(--bg);--bs-body-color:var(--ink);--bs-body-font-family:"Outfit","Segoe UI",system-ui,sans-serif;--bs-border-color:var(--edge);--bs-heading-color:var(--ink)}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{background:var(--bg);background-image:radial-gradient(70% 45% at 50% -5%,rgba(40,90,230,.35),transparent),radial-gradient(40% 30% at 90% 60%,rgba(40,70,200,.18),transparent);background-attachment:fixed;line-height:1.7;transition:background-color .3s,color .3s;overflow-x:hidden}
@@ -243,4 +243,15 @@ body{
 }
 #galleryModal .carousel-caption{
     color:#fff
+}
+
+/* STICKY NOTE POSITION */
+.pol-wrap{
+    padding-bottom:10px
+}
+.pol-note{
+    position:relative;display:block;right:auto;bottom:auto;margin:-10px -8px 0 auto;z-index:2
+}
+@media(max-width:575.98px){
+    .pol-note{margin-right:0}
 }
