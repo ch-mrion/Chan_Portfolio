@@ -270,42 +270,63 @@ const WEB3FORMS_KEY = "337975ac-8b28-4eac-9cb1-9064d6359677";
 const form = document.getElementById("form");
 const sendBtn = form.querySelector('button[type="submit"]');
 const toastEl = document.getElementById("toast");
+
 function notify(text) {
   toastEl.querySelector(".toast-body").textContent = text;
   bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 5000 }).show();
 }
+
 form.addEventListener("submit", async e => {
   e.preventDefault();
-  if (!form.checkValidity()) { form.classList.add("was-validated"); return; }
+  if (!form.checkValidity()) {
+    form.classList.add("was-validated");
+    return;
+  }
+
   const name = document.getElementById("name").value.trim();
   const email = document.getElementById("email").value.trim();
   const msg = document.getElementById("msg").value.trim();
-  if (WEB3FORMS_KEY === "337975ac-8b28-4eac-9cb1-9064d6359677") { 
-    notify("Opening your email app…");
-    window.location.href = "mailto:" + MY_EMAIL + "?subject=" + encodeURIComponent("Portfolio message from " + name) + "&body=" + encodeURIComponent(msg + "\n\nFrom: " + name + " (" + email + ")");
-    form.reset(); form.classList.remove("was-validated");
-    return;
-  }
+
   const label = sendBtn.textContent;
-  sendBtn.disabled = true; sendBtn.textContent = "Sending…";
+  sendBtn.disabled = true;
+  sendBtn.textContent = "Sending…";
+
   try {
-    const payload = { access_key: WEB3FORMS_KEY, subject: "Portfolio message from " + name, from_name: "Portfolio Website", name, email, message: msg };
-    if (document.getElementById("botcheck").checked) payload.botcheck = true; // hidden spam trap
+    const payload = {
+      access_key: WEB3FORMS_KEY,
+      subject: "Portfolio message from " + name,
+      from_name: "Portfolio Website",
+      name,
+      email,
+      message: msg
+    };
+
+    const botcheckEl = document.getElementById("botcheck");
+    if (botcheckEl && botcheckEl.checked) payload.botcheck = true;
+
     const res = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
       body: JSON.stringify(payload)
     });
+
     const data = await res.json();
     if (res.ok && data.success) {
       notify("Message sent! Thank you 💙");
-      form.reset(); form.classList.remove("was-validated");
-    } else throw new Error(data.message || "Request failed");
+      form.reset();
+      form.classList.remove("was-validated");
+    } else {
+      throw new Error(data.message || "Request failed");
+    }
   } catch (err) {
     console.error("Form send failed:", err);
     notify("Sorry, the message wasn't sent. Please try again or email me directly.");
   } finally {
-    sendBtn.disabled = false; sendBtn.textContent = label;
+    sendBtn.disabled = false;
+    sendBtn.textContent = label;
   }
 });
 
