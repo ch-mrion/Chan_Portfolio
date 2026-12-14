@@ -15,8 +15,12 @@ try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
 setTheme(savedTheme || "dark");
 themeBtn.addEventListener("click", () => setTheme(root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark"));
 
+// Lite mode: lighter effects on phones and low-power devices //
+const lite = matchMedia("(max-width: 820px), (pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4;
+if (lite) root.classList.add("lite");
+
 // Sky: twinkling stars + meteor shower //
-function Sky(cv, col, density) {
+function Sky(cv, col, density, light) {
   const cx = cv.getContext("2d"); let W, H, stars = [], ms = [], f = 0, shower = 0;
   function size() {
     W = cv.width = innerWidth; H = cv.height = innerHeight;
@@ -34,14 +38,17 @@ function Sky(cv, col, density) {
     cx.clearRect(0, 0, W, H); cx.shadowBlur = 0;
     stars.forEach(s => {
       s.p += s.s;
+      if (s.big) {
+        if (light) { cx.fillStyle = "rgba(90,150,255,.16)"; cx.beginPath(); cx.arc(s.x, s.y, s.r * 3, 0, 6.28); cx.fill(); }
+        else { cx.shadowColor = "rgba(90,150,255,.95)"; cx.shadowBlur = 10; }
+      }
       cx.fillStyle = `rgba(${c},${.3 + .7 * Math.abs(Math.sin(s.p))})`;
-      if (s.big) { cx.shadowColor = "rgba(90,150,255,.95)"; cx.shadowBlur = 10; }
       cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fill();
-      if (s.big) cx.shadowBlur = 0;
+      if (s.big && !light) cx.shadowBlur = 0;
     });
     f++;
     if (f === 90 || f % 840 === 0) shower = 160;
-    if (shower > 0) { shower--; if (Math.random() < .14) meteor(); }
+    if (shower > 0) { shower--; if (Math.random() < (light ? .07 : .14)) meteor(); }
     if (Math.random() < .012) meteor();
     cx.lineCap = "round";
     ms = ms.filter(m => m.x < W + 250 && m.y < H + 250);
@@ -50,7 +57,8 @@ function Sky(cv, col, density) {
       const k = m.len / Math.hypot(m.vx, m.vy), tx = m.x - m.vx * k, ty = m.y - m.vy * k;
       const g = cx.createLinearGradient(m.x, m.y, tx, ty);
       g.addColorStop(0, `rgba(${c},1)`); g.addColorStop(.3, "rgba(90,150,255,.55)"); g.addColorStop(1, "rgba(90,150,255,0)");
-      cx.strokeStyle = g; cx.lineWidth = m.w; cx.shadowColor = "rgba(90,150,255,.9)"; cx.shadowBlur = 12;
+      cx.strokeStyle = g; cx.lineWidth = m.w;
+      if (!light) { cx.shadowColor = "rgba(90,150,255,.9)"; cx.shadowBlur = 12; }
       cx.beginPath(); cx.moveTo(m.x, m.y); cx.lineTo(tx, ty); cx.stroke();
     });
     cx.shadowBlur = 0;
@@ -61,13 +69,13 @@ function Sky(cv, col, density) {
 }
 const sky = Sky(document.getElementById("stars"), () => getComputedStyle(root).getPropertyValue("--star").trim() || "255,255,255", 6500);
 function skyLoop() { sky.draw(); if (!reduceMotion) requestAnimationFrame(skyLoop); }
-skyLoop();
+sky.draw(); // one still frame; the animation starts after the loader is gone (saves work on phones)
 addEventListener("resize", () => { sky.size(); if (reduceMotion) sky.draw(); });
 
 // Loader: big animated title, lightning, flash, stars + meteors //
 const loader = document.getElementById("loader");
-const lsky = Sky(document.getElementById("bolt"), () => "255,255,255", 6000);
-let bolts = [], flash = 0, boltTimer, lraf;
+const lsky = Sky(document.getElementById("bolt"), () => "255,255,255", lite ? 12000 : 6000, lite);
+let bolts = [], flash = 0, boltTimer, lraf, hidden = false;
 function path(x1, y1, x2, y2, d, a) {
   if (d < 4) { a.push([x2, y2]); return; }
   const mx = (x1 + x2) / 2 + (Math.random() - .5) * d, my = (y1 + y2) / 2 + (Math.random() - .5) * d * .3;
@@ -75,21 +83,22 @@ function path(x1, y1, x2, y2, d, a) {
 }
 function strike() {
   const x = innerWidth * (.3 + Math.random() * .4), main = [[x, 0]];
-  path(x, 0, x + (Math.random() - .5) * 200, innerHeight, 260, main);
+  path(x, 0, x + (Math.random() - .5) * 200, innerHeight, lite ? 160 : 260, main);
   bolts.push({ p: main, a: 1, w: 1 });
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < (lite ? 1 : 2); i++) {
     const s = main[Math.floor(main.length * (.2 + Math.random() * .5))], br = [s];
     path(s[0], s[1], s[0] + (Math.random() - .5) * 420, s[1] + innerHeight * .45, 120, br);
     bolts.push({ p: br, a: 1, w: .5 });
   }
-  flash = .28;
+  flash = lite ? .18 : .28;
 }
 function drawBolts(cx, W, H) {
   if (flash > .01) { cx.fillStyle = `rgba(90,140,255,${flash})`; cx.fillRect(0, 0, W, H); flash *= .88; }
   bolts = bolts.filter(b => b.a > .03);
   bolts.forEach(b => {
-    [[12, `rgba(47,107,255,${b.a * .55})`], [3.5, `rgba(220,235,255,${b.a})`]].forEach(([w, col]) => {
-      cx.strokeStyle = col; cx.lineWidth = w * b.w; cx.shadowColor = "#2f6bff"; cx.shadowBlur = 35;
+    [[lite ? 16 : 12, `rgba(47,107,255,${b.a * .55})`], [3.5, `rgba(220,235,255,${b.a})`]].forEach(([w, col]) => {
+      cx.strokeStyle = col; cx.lineWidth = w * b.w;
+      if (!lite) { cx.shadowColor = "#2f6bff"; cx.shadowBlur = 35; }
       cx.beginPath(); b.p.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.stroke();
     });
     b.a *= .93;
@@ -111,10 +120,17 @@ function split(el) {
 split(document.querySelector(".ld-box h2"));
 const pct = document.getElementById("ldPct"), bar = document.getElementById("ldBar");
 let n = 0;
-function hideLoader() { clearInterval(boltTimer); cancelAnimationFrame(lraf); loader.classList.add("done"); startReveal(); setTimeout(() => loader.remove(), 900); }
+function hideLoader() {
+  if (hidden) return; hidden = true;
+  clearInterval(boltTimer); cancelAnimationFrame(lraf);
+  loader.classList.add("done");
+  if (!reduceMotion) skyLoop();
+  startReveal();
+  setTimeout(() => loader.remove(), 900);
+}
 if (reduceMotion) setTimeout(hideLoader, 0);
 else {
-  lloop(); strike(); boltTimer = setInterval(strike, 650);
+  lloop(); strike(); boltTimer = setInterval(strike, lite ? 900 : 650);
   const t = setInterval(() => {
     n = Math.min(100, n + Math.ceil(Math.random() * 4));
     pct.textContent = n + "%"; bar.style.width = n + "%";
@@ -249,20 +265,48 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
   });
 });
 
-// Contact form submission //
+// Contact form (Web3Forms) //
+const WEB3FORMS_KEY = "337975ac-8b28-4eac-9cb1-9064d6359677";
 const form = document.getElementById("form");
-form.addEventListener("submit", e => {
+const sendBtn = form.querySelector('button[type="submit"]');
+const toastEl = document.getElementById("toast");
+function notify(text) {
+  toastEl.querySelector(".toast-body").textContent = text;
+  bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 5000 }).show();
+}
+form.addEventListener("submit", async e => {
   e.preventDefault();
   if (!form.checkValidity()) { form.classList.add("was-validated"); return; }
   const name = document.getElementById("name").value.trim();
   const email = document.getElementById("email").value.trim();
   const msg = document.getElementById("msg").value.trim();
-  const subject = encodeURIComponent("Portfolio message from " + name);
-  const body = encodeURIComponent(msg + "\n\nFrom: " + name + " (" + email + ")");
-  bootstrap.Toast.getOrCreateInstance(document.getElementById("toast")).show();
-  window.location.href = "mailto:" + MY_EMAIL + "?subject=" + subject + "&body=" + body;
-  form.reset();
-  form.classList.remove("was-validated");
+  if (WEB3FORMS_KEY === "337975ac-8b28-4eac-9cb1-9064d6359677") { 
+    notify("Opening your email app…");
+    window.location.href = "mailto:" + MY_EMAIL + "?subject=" + encodeURIComponent("Portfolio message from " + name) + "&body=" + encodeURIComponent(msg + "\n\nFrom: " + name + " (" + email + ")");
+    form.reset(); form.classList.remove("was-validated");
+    return;
+  }
+  const label = sendBtn.textContent;
+  sendBtn.disabled = true; sendBtn.textContent = "Sending…";
+  try {
+    const payload = { access_key: WEB3FORMS_KEY, subject: "Portfolio message from " + name, from_name: "Portfolio Website", name, email, message: msg };
+    if (document.getElementById("botcheck").checked) payload.botcheck = true; // hidden spam trap
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      notify("Message sent! Thank you 💙");
+      form.reset(); form.classList.remove("was-validated");
+    } else throw new Error(data.message || "Request failed");
+  } catch (err) {
+    console.error("Form send failed:", err);
+    notify("Sorry, the message wasn't sent. Please try again or email me directly.");
+  } finally {
+    sendBtn.disabled = false; sendBtn.textContent = label;
+  }
 });
 
 // Scroll to top button //

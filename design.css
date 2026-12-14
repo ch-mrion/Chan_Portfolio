@@ -255,3 +255,27 @@ body{
 @media(max-width:575.98px){
     .pol-note{margin-right:0}
 }
+
+/* LITE MODE (phones / low-power devices): lighter loader */
+html.lite #loader{
+    transition:opacity .6s,visibility .6s
+}
+html.lite #loader.done{
+    filter:none
+}
+html.lite .ld-box::before{
+    animation:none
+}
+html.lite .ld-box h2 span{
+    animation:none;
+    text-shadow:0 0 28px rgba(47,107,255,.9)
+}
+html.lite .ld-box h2 i{
+    animation-name:letterLite
+}
+@keyframes letterLite{
+    from{opacity:0;transform:translateY(30px) scale(.7)}
+}
+html.lite .ld-bar i{
+    animation:none
+}
